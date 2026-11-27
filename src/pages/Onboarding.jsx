@@ -56,7 +56,7 @@ export default function Onboarding() {
             <button className="btn" onClick={() => setCreating(true)}>Cadastrar outro vendedor</button>
           </>
         )}
-        <p className="onb-foot">Os dados ficam salvos apenas neste navegador. Versão {APP_VERSION}</p>
+        <p className="onb-foot">Os dados ficam salvos apenas neste navegador.</p>
       </section>
     </main>
   )
