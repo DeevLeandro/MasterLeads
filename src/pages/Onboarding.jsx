@@ -26,9 +26,9 @@ export default function Onboarding() {
       <section className="onb-card">
         <div className="brand brand-lg">
           <span className="brand-mark"><Target size={22} /></span>
-          <div><strong>{COMMERCIAL_NAME}</strong><small>CRM comercial do vendedor.</small></div>
+          <div><strong>Master Leads</strong><small>CRM comercial do vendedor.</small></div>
         </div>
-        <h1>Bem-vindo ao {COMMERCIAL_NAME}.</h1>
+        <h1>Bem-vindo ao Master Leads.</h1>
         <p className="lead">Cadastre seu perfil de vendedor para começar a trabalhar sua carteira de leads.</p>
 
         {!canStore && (
