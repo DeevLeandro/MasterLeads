@@ -1,0 +1,15 @@
+:root {
+  --navy: #102C55;
+  --blue: #1677FF;
+  --green: #16A34A;
+  --bg: #F8FAFC;
+  --text: #172033;
+  --gray: #64748B;
+  --line: #E2E8F0;
+  --card: #FFFFFF;
+  --red: #DC2626;
+  --amber: #B45309;
+  --radius: 8px;
+  --sidebar-w: 264px;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
