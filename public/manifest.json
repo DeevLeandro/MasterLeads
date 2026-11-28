@@ -1,0 +1,17 @@
+{
+  "name": "Master Leads TIM",
+  "short_name": "MasterLeads",
+  "description": "CRM de conversão de vendas TIM Camboriú",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#102C55",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjEyIiBmaWxsPSIjMGE0ZDllIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iMzQiIGZpbGw9IiNmZGZkZmQiLz48cGF0aCBkPSJNIDUwIDUwIEwgMTUgMjAgQSAzOCAzOCAwIDAgMCAxNSA4MCBaIiBmaWxsPSIjMGE0ZDllIi8+PHBhdGggZD0iTSAyMiAzNCBMIDQ0IDUwIEwgMjIgNjYgWiIgZmlsbD0iI2VhYjMwOCIvPjwvc3ZnPg==",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

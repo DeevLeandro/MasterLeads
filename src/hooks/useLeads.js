@@ -1,5 +1,8 @@
 import { useCallback, useState } from 'react'
-import { listLeads, createLead, updateLead, deleteLead, deleteAllLeads, addNote } from '../services/leadService'
+import { 
+  listLeads, createLead, updateLead, deleteLead, deleteAllLeads, addNote, 
+  bulkUpdateLeads, bulkDeleteLeads 
+} from '../services/leadService'
 
 export function useLeads(storeId) {
   const [leads, setLeads] = useState(() => listLeads(storeId))
@@ -26,5 +29,7 @@ export function useLeads(storeId) {
     remove: (id) => run(() => deleteLead(storeId, id)),
     removeAll: () => run(() => deleteAllLeads(storeId)),
     addNote: (id, texto) => run(() => addNote(storeId, id, texto)),
+    bulkUpdate: (ids, patch) => run(() => bulkUpdateLeads(storeId, ids, patch)),
+    bulkRemove: (ids) => run(() => bulkDeleteLeads(storeId, ids)),
   }
 }

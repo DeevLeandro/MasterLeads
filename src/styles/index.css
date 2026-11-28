@@ -222,3 +222,67 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wa-safety-body { padding: 12px 16px 16px; }
 .wa-safety-body ul { margin: 8px 0 0; padding-left: 18px; }
 .wa-safety-body li { margin-bottom: 10px; font-size: .9rem; line-height: 1.4; }
+
+/* ============ DASHBOARD POWER-BI ============ */
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.kpi {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 16px; position: relative; overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  transition: transform .15s, box-shadow .15s;
+}
+.kpi:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15,23,42,.08); }
+.kpi::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--blue); }
+.kpi-green::before { background: var(--green); }
+.kpi-amber::before { background: #F59E0B; }
+.kpi-red::before   { background: var(--red); }
+.kpi-gray::before  { background: var(--gray); }
+.kpi-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: grid; place-items: center; background: #EFF6FF; color: var(--blue); flex: none;
+}
+.kpi-green .kpi-icon { background: #ECFDF5; color: var(--green); }
+.kpi-amber .kpi-icon { background: #FFFBEB; color: #B45309; }
+.kpi-red .kpi-icon   { background: #FEF2F2; color: var(--red); }
+.kpi-gray .kpi-icon  { background: #F1F5F9; color: var(--gray); }
+.kpi small { color: var(--gray); font-size: .78rem; display: block; }
+.kpi strong { font-size: 1.6rem; letter-spacing: -.02em; }
+
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } }
+
+.funnel, .origem-bars { list-style: none; padding: 0; margin: 0; }
+.funnel li, .origem-bars li { margin-bottom: 10px; }
+.funnel-row, .origem-row { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 4px; }
+.funnel-bar, .origem-bar { height: 10px; background: #E2E8F0; border-radius: 6px; overflow: hidden; }
+.funnel-bar > div { height: 100%; background: linear-gradient(90deg, #1677FF, #60A5FA); transition: width .4s; }
+.origem-bar > div { height: 100%; background: linear-gradient(90deg, #16A34A, #4ADE80); transition: width .4s; }
+
+.score-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-weight: 700; font-size: .78rem; }
+.score-red    { background: #FEF2F2; color: #B91C1C; }
+.score-orange { background: #FFFBEB; color: #B45309; }
+.score-blue   { background: #EFF6FF; color: #1D4ED8; }
+.score-gray   { background: #F1F5F9; color: var(--gray); }
+
+/* ============ WHATSAPP QUOTA ============ */
+.wa-quota { margin-bottom: 12px; }
+.wa-quota-bar { height: 8px; background: #E2E8F0; border-radius: 6px; overflow: hidden; }
+.wa-quota-bar > div { height: 100%; background: var(--green); transition: width .3s; }
+.wa-quota.warn .wa-quota-bar > div { background: #F59E0B; }
+.wa-quota.danger .wa-quota-bar > div { background: var(--red); }
+.wa-quota-info { display: flex; justify-content: space-between; font-size: .78rem; color: var(--gray); margin-top: 4px; }
+.wa-quota-info .cool { color: var(--amber); font-weight: 600; }
+.btn-disabled {
+  background: #E2E8F0 !important; color: #94A3B8 !important;
+  border-color: #E2E8F0 !important; cursor: not-allowed !important;
+  pointer-events: none;
+}
+
+/* ============ FOLLOW-UPS ============ */
+.follow-section.tone-red  h3 { color: var(--red); }
+.follow-section.tone-blue h3 { color: var(--blue); }
+.count-badge {
+  display: inline-block; padding: 1px 8px; margin-left: 8px;
+  background: #E2E8F0; border-radius: 10px; font-size: .75rem; font-weight: 700;
+}

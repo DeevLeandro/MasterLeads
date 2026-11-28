@@ -18,6 +18,7 @@ export function LeadForm({ lead, leads, store, onSubmit, onCancel }) {
     origem: lead?.origem || 'Atendimento na loja',
     vendedor: lead ? (lead.vendedor || vendedorPadrao) : vendedorPadrao,
     status: lead?.status || 'Novo',
+    motivoPerda: lead?.motivoPerda || '',
     observacoes: lead?.observacoes || '',
     proximoContato: lead?.proximoContato || '',
   }))
@@ -37,12 +38,10 @@ export function LeadForm({ lead, leads, store, onSubmit, onCancel }) {
         }
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [f.telefone])
 
   async function submit(e) {
     e.preventDefault()
-    // Limpa o nome antes de validar/salvar (remove CPF/CNPJ/números, Title Case)
     const cleaned = { ...f, nome: cleanLeadName(f.nome) }
     const errs = validateLead(cleaned, leads, lead?.id)
     setErrors(errs)
@@ -61,10 +60,7 @@ export function LeadForm({ lead, leads, store, onSubmit, onCancel }) {
         <input value={f.telefone} onChange={set('telefone')} inputMode="tel" placeholder="(47) 99999-9999" />
       </Field>
       <Field label="Cidade"><input value={f.cidade} onChange={set('cidade')} /></Field>
-      <Field
-        label="Operadora atual"
-        hint={autoDetected ? 'Detectada automaticamente pelo número. Ajuste se necessário.' : undefined}
-      >
+      <Field label="Operadora atual" hint={autoDetected ? 'Detectada automaticamente.' : undefined}>
         <select value={f.operadora} onChange={set('operadora')}>
           {OPERADORAS.map((o) => <option key={o}>{o}</option>)}
         </select>
@@ -87,6 +83,22 @@ export function LeadForm({ lead, leads, store, onSubmit, onCancel }) {
       <Field label="Status">
         <select value={f.status} onChange={set('status')}>{STATUS_LEAD.map((o) => <option key={o}>{o}</option>)}</select>
       </Field>
+      
+      {/* NOVO CAMPO: Motivo de Perda (só aparece se status = Perdido) */}
+      {f.status === 'Perdido' && (
+        <Field label="Motivo da perda" required>
+          <select value={f.motivoPerda} onChange={set('motivoPerda')} style={{ borderColor: '#FCA5A5', background: '#FEF2F2' }}>
+            <option value="">Selecione o motivo...</option>
+            <option value="Preço">Preço / Muito caro</option>
+            <option value="Cobertura">Problema de Cobertura/Sinal</option>
+            <option value="Desistiu">Desistiu da compra</option>
+            <option value="Concorrência">Fechou com a concorrência</option>
+            <option value="Sem resposta">Não responde mais</option>
+            <option value="Outro">Outro motivo</option>
+          </select>
+        </Field>
+      )}
+
       <Field label="Próximo contato">
         <input type="date" value={f.proximoContato} onChange={set('proximoContato')} />
       </Field>

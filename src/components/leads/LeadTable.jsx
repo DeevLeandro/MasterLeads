@@ -1,98 +1,102 @@
-import { useMemo, useState } from 'react'
-import { MessageCircle, Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
+import { MessageCircle, Trash2, Flame, Snowflake, AlertTriangle } from 'lucide-react'
 import { StatusBadge } from '../ui/StatusBadge'
-import { formatPhone, formatDate, todayISO } from '../../utils/formatters'
+import { formatPhone, formatDate, formatCurrency, todayISO } from '../../utils/formatters'
 import { STATUS_FECHADOS } from '../../utils/constants'
 import { whatsappLink, buildMessage, defaultKind } from '../../services/whatsappService'
 
-const PAGE_SIZES = [25, 50, 100]
+function getLeadTemp(l, today) {
+  if (STATUS_FECHADOS.includes(l.status)) return null
+  if (l.proximoContato && l.proximoContato < today) return 'late'
+  if (!l.atualizadoEm) return 'cold'
+  const dias = Math.floor((Date.now() - new Date(l.atualizadoEm).getTime()) / 86400000)
+  if (dias >= 7) return 'cold'
+  if (l.interesse === 'Portabilidade' || l.interesse === 'Aparelho + plano') return 'hot'
+  return 'warm'
+}
 
-export function LeadTable({ leads, store, onOpen, onDelete }) {
+export function LeadTable({ leads, store, onOpen, onDelete, selectedIds, onSelect, onSelectAll }) {
   const today = todayISO()
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(25)
-
-  const totalPages = Math.max(1, Math.ceil(leads.length / pageSize))
-  const current = Math.min(page, totalPages)
-  const start = (current - 1) * pageSize
-  const slice = useMemo(() => leads.slice(start, start + pageSize), [leads, start, pageSize])
-
-  function changeSize(e) {
-    setPageSize(Number(e.target.value))
-    setPage(1)
-  }
+  const allSelected = leads.length > 0 && selectedIds.length === leads.length
 
   return (
-    <>
-      <div className="table-wrap">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Cliente</th>
-              <th>Telefone</th>
-              <th>Operadora</th>
-              <th>Interesse</th>
-              {/* Coluna Vendedor removida */}
-              <th>Status</th>
-              <th>Próx. contato</th>
-              <th aria-label="Ações" />
-            </tr>
-          </thead>
-          <tbody>
-            {slice.map((l) => {
-              const late = l.proximoContato && l.proximoContato < today && !STATUS_FECHADOS.includes(l.status)
-              const link = whatsappLink(l.telefone, buildMessage(defaultKind(l), l, store))
-              return (
-                <tr key={l.id} onClick={() => onOpen(l.id)}>
-                  <td><strong>{l.nome}</strong><small>{l.cidade}</small></td>
-                  <td>{formatPhone(l.telefone)}</td>
-                  <td>{l.operadora}</td>
-                  <td>{l.interesse}</td>
-                  {/* Célula Vendedor removida */}
-                  <td><StatusBadge status={l.status} /></td>
-                  <td className={late ? 'late' : ''}>{formatDate(l.proximoContato)}{late && <small>Atrasado</small>}</td>
-                  <td>
-                    <div className="row" style={{ gap: 4, justifyContent: 'center' }}>
-                      {link && (
-                        <a className="icon-btn wa" href={link} target="_blank" rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()} aria-label={`Abrir WhatsApp de ${l.nome}`}>
-                          <MessageCircle size={18} />
-                        </a>
-                      )}
-                      <button
-                        className="icon-btn danger"
-                        title={`Excluir ${l.nome}`}
-                        aria-label={`Excluir ${l.nome}`}
-                        onClick={(e) => { e.stopPropagation(); onDelete?.(l) }}
-                      >
-                        <Trash2 size={17} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
+    <div style={{ overflowX: 'auto' }}>
+      <table className="table" style={{ margin: 0 }}>
+        <thead>
+          <tr style={{ background: '#F8FAFC' }}>
+            <th style={{ width: 40, paddingLeft: 20 }}>
+              <input 
+                type="checkbox" 
+                checked={allSelected} 
+                onChange={(e) => onSelectAll(e.target.checked ? leads.map(l => l.id) : [])}
+                style={{ cursor: 'pointer', width: 16, height: 16 }}
+              />
+            </th>
+            <th style={{ width: 40 }}></th>
+            <th>Cliente</th>
+            <th>Telefone</th>
+            <th>Operadora</th>
+            <th>Interesse</th>
+            <th>Status</th>
+            <th>Próx. contato</th>
+            <th aria-label="Ações" style={{ paddingRight: 20 }} />
+          </tr>
+        </thead>
+        <tbody>
+          {leads.map((l) => {
+            const late = l.proximoContato && l.proximoContato < today && !STATUS_FECHADOS.includes(l.status)
+            const link = whatsappLink(l.telefone, buildMessage(defaultKind(l), l, store))
+            const temp = getLeadTemp(l, today)
+            const isSelected = selectedIds.includes(l.id)
 
-      <div className="pagination">
-        <div className="pagination-info">
-          Mostrando {leads.length === 0 ? 0 : start + 1}–{Math.min(start + pageSize, leads.length)} de {leads.length}
-        </div>
-        <div className="pagination-controls">
-          <select value={pageSize} onChange={changeSize} aria-label="Itens por página">
-            {PAGE_SIZES.map((s) => <option key={s} value={s}>{s} / página</option>)}
-          </select>
-          <button className="btn btn-ghost" disabled={current <= 1} onClick={() => setPage(current - 1)} aria-label="Página anterior">
-            <ChevronLeft size={16} />
-          </button>
-          <span className="page-num">{current} / {totalPages}</span>
-          <button className="btn btn-ghost" disabled={current >= totalPages} onClick={() => setPage(current + 1)} aria-label="Próxima página">
-            <ChevronRight size={16} />
-          </button>
-        </div>
-      </div>
-    </>
+            return (
+              <tr 
+                key={l.id} 
+                onClick={() => onOpen(l.id)} 
+                style={{ borderBottom: '1px solid #F1F5F9', cursor: 'pointer', background: isSelected ? '#EFF6FF' : 'transparent' }}
+              >
+                <td style={{ textAlign: 'center', paddingLeft: 20 }} onClick={(e) => e.stopPropagation()}>
+                  <input 
+                    type="checkbox" 
+                    checked={isSelected} 
+                    onChange={(e) => onSelect(l.id, e.target.checked)}
+                    style={{ cursor: 'pointer', width: 16, height: 16 }}
+                  />
+                </td>
+                <td style={{ textAlign: 'center' }}>
+                  {temp === 'hot' && <Flame size={16} style={{ color: '#DC2626' }} title="Lead quente" />}
+                  {temp === 'warm' && <div style={{ width: 10, height: 10, background: '#F59E0B', borderRadius: '50%', margin: '0 auto' }} title="Lead morno" />}
+                  {temp === 'cold' && <Snowflake size={16} style={{ color: '#0284C7' }} title="Lead frio" />}
+                  {temp === 'late' && <AlertTriangle size={16} style={{ color: '#DC2626' }} title="Atrasado" />}
+                </td>
+                <td>
+                  <strong style={{ color: '#1E293B' }}>{l.nome}</strong>
+                  <small style={{ display: 'block', color: '#64748B', fontSize: '.75rem' }}>{l.cidade}</small>
+                </td>
+                <td>{formatPhone(l.telefone)}</td>
+                <td>{l.operadora}</td>
+                <td>{l.interesse}</td>
+                <td><StatusBadge status={l.status} /></td>
+                <td className={late ? 'late' : ''} style={{ color: late ? '#DC2626' : '#475569', fontWeight: 600 }}>
+                  {formatDate(l.proximoContato)}
+                </td>
+                <td style={{ paddingRight: 20 }}>
+                  <div className="row" style={{ gap: 4, justifyContent: 'center' }}>
+                    {link && (
+                      <a className="icon-btn wa" href={link} target="_blank" rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}>
+                        <MessageCircle size={18} />
+                      </a>
+                    )}
+                    <button className="icon-btn danger" onClick={(e) => { e.stopPropagation(); onDelete?.(l) }}>
+                      <Trash2 size={17} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
   )
 }

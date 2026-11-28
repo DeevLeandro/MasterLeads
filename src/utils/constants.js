@@ -10,4 +10,4 @@ export const ORIGENS = ['Instagram', 'Facebook', 'Indicação', 'QR Code', 'Com�
 export const STATUS_LEAD = ['Novo', 'Em atendimento', 'Proposta apresentada', 'Aguardando retorno', 'Convertido', 'Perdido']
 export const STATUS_FECHADOS = ['Convertido', 'Perdido']
 export const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO']
-export const APP_VERSION = '0.2.0 · TIM Camboriú'
+export const APP_VERSION = '0.2.0 · Master Leads'

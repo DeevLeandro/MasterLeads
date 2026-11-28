@@ -58,6 +58,16 @@ export function updateStore(id, data) {
   const all = listStores()
   const i = all.findIndex((s) => s.id === id)
   if (i < 0) throw new Error('Vendedor não encontrado.')
+  
+  const oldWhatsapp = all[i].whatsapp
+  const newWhatsapp = normalizePhone(data.whatsapp || '')
+
+  // Se o vendedor mudou o número de WhatsApp, reseta o bloqueio de envio.
+  // Isso permite que ele use a cota completa do novo número.
+  if (oldWhatsapp !== newWhatsapp) {
+    remove(`store:${id}:waWindow`)
+  }
+
   all[i] = { ...all[i], ...clean(data), atualizadoEm: new Date().toISOString() }
   assertOk(write('stores', all))
   return all[i]

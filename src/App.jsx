@@ -7,12 +7,12 @@ import Dashboard from './pages/Dashboard'
 import Leads from './pages/Leads'
 import ImportarLeads from './pages/ImportarLeads'
 import Configuracoes from './pages/Configuracoes'
-import Captacao from './pages/Captacao'
-import Placeholder from './pages/Placeholder'
+import FollowUps from './pages/FollowUps'
+import WhatsAppCentral from './pages/WhatsAppCentral'
+import Relatorios from './pages/Relatorios'
 
 function PrivateArea() {
   const ctx = useStore()
-  // Guarda defensiva: se o Provider não estiver na árvore, evita crash silencioso
   if (!ctx) {
     return (
       <main className="onb">
@@ -35,11 +35,9 @@ function PrivateArea() {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="leads" element={<Leads />} />
         <Route path="importar" element={<ImportarLeads />} />
-        <Route path="captar-clientes" element={<Placeholder title="Captar clientes" phase={3} />} />
-        <Route path="portabilidade" element={<Placeholder title="Portabilidade" phase={3} />} />
-        <Route path="prospeccao" element={<Placeholder title="Prospecção empresarial" phase={3} />} />
-        <Route path="follow-ups" element={<Placeholder title="Follow-ups" phase={2} />} />
-        <Route path="relatorios" element={<Placeholder title="Relatórios" phase={3} />} />
+        <Route path="follow-ups" element={<FollowUps />} />
+        <Route path="whatsapp" element={<WhatsAppCentral />} />
+        <Route path="relatorios" element={<Relatorios />} />
         <Route path="configuracoes" element={<Configuracoes />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>
@@ -53,8 +51,6 @@ export default function App() {
       <ToastProvider>
         <StoreProvider>
           <Routes>
-            <Route path="/captar" element={<Captacao />} />
-            <Route path="/captar/:storeId" element={<Captacao />} />
             <Route path="/*" element={<PrivateArea />} />
           </Routes>
         </StoreProvider>
