@@ -28,3 +28,21 @@ export function downloadBackup(store) {
   setTimeout(() => URL.revokeObjectURL(url), 1500)
   write(lastKey(store.id), new Date().toISOString())
 }
+
+/**
+ * Restaura um backup importado
+ */
+export function restoreBackup(storeId, jsonData) {
+  if (!jsonData || !jsonData.leads || !Array.isArray(jsonData.leads)) {
+    throw new Error('Arquivo de backup inválido ou corrompido.')
+  }
+  
+  // O backup tem uma cópia dos leads. Vamos salvar na chave atual deste vendedor.
+  const leadsKey = `store:${storeId}:leads`
+  write(leadsKey, jsonData.leads)
+  
+  // Marca que acabou de fazer backup
+  write(lastKey(storeId), new Date().toISOString())
+  
+  return jsonData.leads.length
+}
