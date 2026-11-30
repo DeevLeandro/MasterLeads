@@ -9,7 +9,8 @@ export function listLeads(storeId) {
   return Array.isArray(v) ? v : []
 }
 
-const persist = (storeId, leads) => assertOk(write(leadsKey(storeId), leads))
+// Exportando para o BackupService poder usar
+export const persist = (storeId, leads) => assertOk(write(leadsKey(storeId), leads))
 
 function clean(d) {
   const valor = d.valorAtual === '' || d.valorAtual == null ? '' : Number(String(d.valorAtual).replace(',', '.'))
@@ -48,7 +49,6 @@ export function updateLead(storeId, id, patch, { raw = false } = {}) {
 
   let updatedLead = { ...all[i], ...(raw ? patch : clean({ ...all[i], ...patch })), atualizadoEm: new Date().toISOString() }
   
-  // TIMELINE AUTOMÁTICA: Se o status mudou, cria uma nota
   if (newStatus && oldStatus !== newStatus) {
     const newNote = {
       id: genId('nt'),

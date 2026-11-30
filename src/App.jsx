@@ -10,33 +10,26 @@ import Configuracoes from './pages/Configuracoes'
 import FollowUps from './pages/FollowUps'
 import WhatsAppCentral from './pages/WhatsAppCentral'
 import Relatorios from './pages/Relatorios'
+import Radar from './pages/Radar' // NOVO
+import Metas from './pages/Metas' // NOVO
 
 function PrivateArea() {
   const ctx = useStore()
-  if (!ctx) {
-    return (
-      <main className="onb">
-        <section className="onb-card">
-          <h1>Erro de contexto</h1>
-          <p className="muted">
-            O <code>StoreProvider</code> não está envolvendo esta área.
-            Verifique se <code>App.jsx</code> mantém <code>&lt;StoreProvider&gt;</code> em volta das rotas.
-          </p>
-        </section>
-      </main>
-    )
-  }
+  if (!ctx) return null
   const { activeStore } = ctx
   if (!activeStore) return <Onboarding />
+  
   return (
     <Routes>
       <Route element={<Layout key={activeStore.id} />}>
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="radar" element={<Radar />} /> {/* NOVO */}
         <Route path="leads" element={<Leads />} />
         <Route path="importar" element={<ImportarLeads />} />
         <Route path="follow-ups" element={<FollowUps />} />
         <Route path="whatsapp" element={<WhatsAppCentral />} />
+        <Route path="metas" element={<Metas />} /> {/* NOVO */}
         <Route path="relatorios" element={<Relatorios />} />
         <Route path="configuracoes" element={<Configuracoes />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />

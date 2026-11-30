@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, UserPlus, SearchX, Upload, Trash2, AlertTriangle, ChevronLeft, ChevronRight, CheckSquare } from 'lucide-react'
+import { Plus, UserPlus, SearchX, Upload, Trash2, AlertTriangle, ChevronLeft, ChevronRight, CheckSquare, LayoutList, LayoutGrid } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
 import { useLeads } from '../hooks/useLeads'
 import { useToast } from '../components/ui/Toast'
@@ -9,6 +9,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { LeadForm } from '../components/forms/LeadForm'
 import { LeadFilters } from '../components/leads/LeadFilters'
 import { LeadTable } from '../components/leads/LeadTable'
+import { LeadKanban } from '../components/leads/LeadKanban'
 import { LeadDetail } from '../components/leads/LeadDetail'
 import { filterLeads } from '../services/leadService'
 import { STATUS_LEAD } from '../utils/constants'
@@ -24,6 +25,8 @@ export default function Leads() {
   
   const [filters, setFilters] = useState(NO_FILTERS)
   const [page, setPage] = useState(1)
+  const [viewMode, setViewMode] = useState('tabela')
+  
   const [form, setForm] = useState(null)
   const [detailId, setDetailId] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
@@ -31,7 +34,6 @@ export default function Leads() {
   const [wipeConfirm, setWipeConfirm] = useState('')
   const [wiping, setWiping] = useState(false)
 
-  // Estados para ações em massa
   const [selectedIds, setSelectedIds] = useState([])
   const [bulkStatus, setBulkStatus] = useState('')
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false)
@@ -88,8 +90,14 @@ export default function Leads() {
     setSelectedIds(prev => isChecked ? [...prev, id] : prev.filter(x => x !== id))
   }
 
+  function updateKanbanStatus(id, status) {
+    const r = actions.update(id, { status })
+    if (r.ok) toast.success(`Status alterado para ${status}.`)
+    else toast.error(r.error)
+  }
+
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', paddingBottom: selectedIds.length > 0 ? 80 : 0 }}>
+    <div style={{ maxWidth: 1400, margin: '0 auto', paddingBottom: selectedIds.length > 0 ? 80 : 0 }}>
       <header className="page-head" style={{ marginBottom: 20 }}>
         <div>
           <h1 style={{ fontSize: '1.8rem', color: '#0F172A' }}>Gestão de Leads</h1>
@@ -117,12 +125,53 @@ export default function Leads() {
         </div>
       ) : (
         <div className="card" style={{ boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)', border: '1px solid #E2E8F0', borderRadius: 12, overflow: 'hidden' }}>
-          <LeadFilters filters={filters} setFilters={setFilters} />
+          
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderBottom: '1px solid #E2E8F0', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ flex: 1, minWidth: 250 }}>
+              <LeadFilters filters={filters} setFilters={setFilters} />
+            </div>
+            
+            <div style={{ display: 'flex', gap: 4, background: '#F1F5F9', padding: 4, borderRadius: 8 }}>
+              <button
+                onClick={() => setViewMode('tabela')}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 6, border: 'none',
+                  background: viewMode === 'tabela' ? '#fff' : 'transparent',
+                  color: viewMode === 'tabela' ? '#1E293B' : '#64748B',
+                  fontWeight: 600, cursor: 'pointer', boxShadow: viewMode === 'tabela' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'
+                }}
+              >
+                <LayoutList size={16} /> Tabela
+              </button>
+              <button
+                onClick={() => setViewMode('kanban')}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 6, border: 'none',
+                  background: viewMode === 'kanban' ? '#fff' : 'transparent',
+                  color: viewMode === 'kanban' ? '#1E293B' : '#64748B',
+                  fontWeight: 600, cursor: 'pointer', boxShadow: viewMode === 'kanban' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'
+                }}
+              >
+                <LayoutGrid size={16} /> Kanban
+              </button>
+            </div>
+          </div>
           
           {visible.length === 0 ? (
             <EmptyState icon={SearchX} title="Nenhum lead encontrado" text="Ajuste a busca ou limpe os filtros.">
               <button className="btn" onClick={() => setFilters(NO_FILTERS)}>Limpar filtros</button>
             </EmptyState>
+          ) : viewMode === 'kanban' ? (
+            
+            <div style={{ padding: '16px 16px', overflowX: 'auto' }}>
+              <LeadKanban 
+                leads={visible} 
+                store={store} 
+                onOpen={setDetailId} 
+                onUpdateStatus={updateKanbanStatus} 
+              />
+            </div>
+
           ) : (
             <>
               <LeadTable
@@ -152,8 +201,7 @@ export default function Leads() {
         </div>
       )}
 
-      {/* BARRA FLUTUANTE DE AÇÕES EM MASSA */}
-      {selectedIds.length > 0 && (
+      {selectedIds.length > 0 && viewMode === 'tabela' && (
         <div style={{
           position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)',
           background: '#1E293B', color: '#FFF', padding: '12px 24px', borderRadius: 12,
@@ -163,9 +211,7 @@ export default function Leads() {
           <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
             <CheckSquare size={18} color="#60A5FA" /> {selectedIds.length} selecionado(s)
           </span>
-          
           <div style={{ height: 24, width: 1, background: '#475569' }}></div>
-
           <select 
             className="form-control" 
             value={bulkStatus} 
@@ -175,15 +221,12 @@ export default function Leads() {
             <option value="">Alterar Status...</option>
             {STATUS_LEAD.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
-          
           <button className="btn btn-primary" onClick={handleBulkStatus} disabled={!bulkStatus} style={{ padding: '6px 12px' }}>
             Aplicar
           </button>
-
           <button className="btn btn-danger" onClick={() => setBulkDeleteOpen(true)} style={{ padding: '6px 12px' }}>
             <Trash2 size={16} /> Excluir
           </button>
-          
           <button className="btn btn-ghost" onClick={() => setSelectedIds([])} style={{ color: '#94A3B8', padding: '6px' }}>
             Cancelar
           </button>
