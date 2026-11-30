@@ -8,11 +8,20 @@ import { formatPhone, formatCurrency, formatDate, formatDateTime } from '../../u
 import { MESSAGE_KINDS, buildMessage, defaultKind, whatsappLink, copyToClipboard } from '../../services/whatsappService'
 import { getQuota, canSend, registerSend, BLOCK_HOURS } from '../../services/whatsappGuard'
 import { WhatsAppGuidelines } from './WhatsAppGuidelines'
-import { SALES_SCRIPTS } from '../../utils/salesScripts' // Vamos criar esse arquivo
+import { SALES_SCRIPTS } from '../../utils/salesScripts'
 
 export function LeadDetail({ lead, store, actions, onEdit, onDelete }) {
   const toast = useToast()
-  const [kind, setKind] = useState(() => defaultKind(lead))
+  
+  // LÓGICA INTELIGENTE 1: Se a operadora não for TIM nem "Não informado", já abre como Portabilidade
+  const initialKind = () => {
+    if (lead.operadora && lead.operadora !== 'TIM' && lead.operadora !== 'Não informado') {
+      return 'portabilidade'
+    }
+    return defaultKind(lead)
+  }
+
+  const [kind, setKind] = useState(initialKind)
   const [custom, setCustom] = useState(null)
   const [note, setNote] = useState('')
   const [date, setDate] = useState(lead.proximoContato || '')
@@ -35,10 +44,21 @@ export function LeadDetail({ lead, store, actions, onEdit, onDelete }) {
 
   const check = (r, okText) => (r.ok ? okText && toast.success(okText) : toast.error(r.error))
 
+  // LÓGICA INTELIGENTE 2: Função que muda o status automaticamente após o contato
+  const triggerContactStatus = () => {
+    if (lead.status === 'Novo' || lead.status === 'Em atendimento') {
+      actions.update(lead.id, { status: 'Aguardando retorno' })
+    }
+  }
+
   async function copy() {
     const ok = await copyToClipboard(message)
-    if (ok) toast.success('Mensagem copiada.')
-    else toast.error('Não foi possível copiar.')
+    if (ok) {
+      toast.success('Mensagem copiada.')
+      triggerContactStatus() // Muda o status ao copiar também
+    } else {
+      toast.error('Não foi possível copiar.')
+    }
   }
 
   function openWhatsApp(e) {
@@ -53,9 +73,9 @@ export function LeadDetail({ lead, store, actions, onEdit, onDelete }) {
     }
     registerSend(store.id)
     setQuota(getQuota(store.id))
+    triggerContactStatus() // Muda o status ao abrir o WhatsApp
   }
 
-  // Agendamento Rápido (1 Clique)
   const quickSchedule = (days) => {
     const d = new Date()
     d.setDate(d.getDate() + days)
@@ -122,7 +142,6 @@ export function LeadDetail({ lead, store, actions, onEdit, onDelete }) {
               <CalendarClock size={15} /> Salvar
             </button>
           </div>
-          {/* BOTÕES DE AGENDAMENTO RÁPIDO */}
           <div className="row" style={{ gap: 6 }}>
             <button className="btn" style={{ flex: 1, fontSize: '.75rem', padding: '4px' }} onClick={() => quickSchedule(1)}>Amanhã</button>
             <button className="btn" style={{ flex: 1, fontSize: '.75rem', padding: '4px' }} onClick={() => quickSchedule(3)}>+3 Dias</button>
@@ -159,7 +178,6 @@ export function LeadDetail({ lead, store, actions, onEdit, onDelete }) {
           <button className="btn" onClick={copy}><Copy size={15} /> Copiar</button>
         </div>
 
-        {/* BOTÃO PARA ABRIR OS SCRIPTS DE VENDA */}
         <button 
           className="btn" 
           style={{ width: '100%', background: '#EFF6FF', color: '#1D4ED8', borderColor: '#BFDBFE', marginTop: 4 }}
