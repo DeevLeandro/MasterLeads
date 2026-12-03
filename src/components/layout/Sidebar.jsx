@@ -10,7 +10,7 @@ import { Logo } from '../ui/Logo'
 
 const NAV = [
   { to: '/dashboard',     label: 'Dashboard',        icon: LayoutDashboard },
-  { to: '/radar',         label: 'Radar de Oportunidades', icon: Target },
+  { to: '/radar',         label: 'Radar', icon: Target },
   { to: '/leads',         label: 'Leads',            icon: Users },
   { to: '/importar',      label: 'Importar MAILING', icon: Upload },
   { to: '/follow-ups',    label: 'Follow-ups',       icon: CalendarClock },

@@ -1,16 +1,26 @@
 import { useMemo, useState } from 'react'
-import { Target, Flame, MessageCircle, ArrowRight, TrendingUp } from 'lucide-react'
+import { Flame, MessageCircle, ArrowRight, TrendingUp, Trash2, Pencil } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
 import { useLeads } from '../hooks/useLeads'
+import { useToast } from '../components/ui/Toast'
 import { StatusBadge } from '../components/ui/StatusBadge'
+import { Modal, ConfirmDialog } from '../components/ui/Modal'
+import { LeadDetail } from '../components/leads/LeadDetail'
+import { LeadForm } from '../components/forms/LeadForm'
 import { formatPhone, formatCurrency } from '../utils/formatters'
 import { whatsappLink, buildMessage, defaultKind } from '../services/whatsappService'
-import { getLeadScore } from '../services/salesLogic'
+import { getLeadScore } from '../utils/salesLogic'
 
 export default function Radar() {
   const { activeStore: store } = useStore()
-  const { leads } = useLeads(store.id)
+  const toast = useToast()
+  const actions = useLeads(store.id)
+  const { leads } = actions
+  
   const [filter, setFilter] = useState('todos')
+  const [detailId, setDetailId] = useState(null)
+  const [editId, setEditId] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   const topLeads = useMemo(() => {
     return leads
@@ -20,6 +30,26 @@ export default function Radar() {
       .sort((a, b) => b._score.score - a._score.score)
       .slice(0, 30) // Top 30 clientes prioritários
   }, [leads, filter])
+
+  const detail = leads.find(l => l.id === detailId)
+  const editing = editId ? leads.find(l => l.id === editId) : null
+
+  function save(data) {
+    const r = editing ? actions.update(editing.id, data) : actions.create(data)
+    if (!r.ok) return toast.error(r.error)
+    toast.success(editing ? 'Lead atualizado.' : 'Lead cadastrado.')
+    setEditId(null)
+    if (!editing) setDetailId(null)
+  }
+
+  function confirmDelete() {
+    if (!deleteTarget) return
+    const r = actions.remove(deleteTarget.id)
+    if (!r.ok) return toast.error(r.error)
+    toast.success('Lead excluído.')
+    setDeleteTarget(null)
+    if (detailId === deleteTarget.id) setDetailId(null)
+  }
 
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto' }}>
@@ -68,7 +98,7 @@ export default function Radar() {
 
                 <div style={{ background: '#F8FAFC', borderRadius: 8, padding: 10, marginBottom: 16, fontSize: '.8rem', color: '#475569' }}>
                   <strong>Por que priorizar?</strong><br/>
-                  {l._score.reason}
+                  {l._score.reason || 'Lead com bom potencial de conversão.'}
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
@@ -76,11 +106,11 @@ export default function Radar() {
                   <span style={{ fontSize: '.85rem', fontWeight: 600, color: '#16A34A' }}>{formatCurrency(l.valorAtual)}</span>
                 </div>
 
-                <div className="row" style={{ gap: 8 }}>
+                <div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}>
                   <a className="btn btn-wa" href={waLink} target="_blank" rel="noreferrer" style={{ flex: 1 }}>
                     <MessageCircle size={15} /> Chamar
                   </a>
-                  <button className="btn" style={{ flex: 1 }}>
+                  <button className="btn" style={{ flex: 1 }} onClick={() => setDetailId(l.id)}>
                     Ver Ficha <ArrowRight size={15} />
                   </button>
                 </div>
@@ -88,6 +118,36 @@ export default function Radar() {
             )
           })}
         </div>
+      )}
+
+      {/* MODAL DE DETALHES (A FICHA COMPLETA) */}
+      {detail && !editing && !deleteTarget && (
+        <Modal title="Ficha do Cliente" onClose={() => setDetailId(null)} wide>
+          <LeadDetail 
+            lead={detail} 
+            store={store} 
+            actions={actions} 
+            onEdit={() => setEditId(detail.id)} 
+            onDelete={() => setDeleteTarget(detail)} 
+          />
+        </Modal>
+      )}
+
+      {/* MODAL DE EDIÇÃO */}
+      {editing && (
+        <Modal title="Editar lead" onClose={() => setEditId(null)} wide>
+          <LeadForm lead={editing} leads={leads} store={store} onSubmit={save} onCancel={() => setEditId(null)} />
+        </Modal>
+      )}
+
+      {/* CONFIRMAÇÃO DE EXCLUSÃO */}
+      {deleteTarget && (
+        <ConfirmDialog
+          title="Excluir lead"
+          message={`Excluir ${deleteTarget.nome} e todas as anotações? Esta ação não pode ser desfeita.`}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
       )}
     </div>
   )

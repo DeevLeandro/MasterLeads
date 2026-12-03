@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
-import { Download, TrendingUp, Users, Target, CalendarClock } from 'lucide-react'
+import { Download, TrendingUp, DollarSign, Users, Target } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
 import { useLeads } from '../hooks/useLeads'
 import { STATUS_FECHADOS } from '../utils/constants'
-import { todayISO } from '../utils/formatters'
+import { formatCurrency } from '../utils/formatters'
 
 function exportCSV(name, headers, rows) {
   const lines = [headers.join(';')]
@@ -27,9 +27,7 @@ function DataCard({ title, items, total, color }) {
           <div key={item.label}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.85rem', marginBottom: 4 }}>
               <span style={{ fontWeight: 500, color: '#475569' }}>{item.label}</span>
-              <span style={{ fontWeight: 700, color: '#1E293B' }}>
-                {item.value} <span style={{ color: '#94A3B8', fontSize: '.75rem', fontWeight: 400 }}>({total ? ((item.value / total) * 100).toFixed(0) : 0}%)</span>
-              </span>
+              <span style={{ fontWeight: 700, color: '#1E293B' }}>{item.value} <span style={{ color: '#94A3B8', fontSize: '.75rem', fontWeight: 400 }}>({total ? ((item.value / total) * 100).toFixed(0) : 0}%)</span></span>
             </div>
             <div style={{ height: 6, background: '#F1F5F9', borderRadius: 3, overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${(item.value / max) * 100}%`, background: color, borderRadius: 3, transition: 'width .5s' }} />
@@ -45,7 +43,6 @@ function DataCard({ title, items, total, color }) {
 export default function Relatorios() {
   const { activeStore: store } = useStore()
   const { leads } = useLeads(store.id)
-  const today = todayISO()
 
   const stats = useMemo(() => {
     const getGrouped = (field) => {
@@ -57,20 +54,21 @@ export default function Relatorios() {
       return Object.entries(g).map(([label, value]) => ({ label, value })).sort((a,b) => b.value - a.value)
     }
 
-    const ativos = leads.filter(l => !STATUS_FECHADOS.includes(l.status))
-    const comRetorno = ativos.filter(l => l.proximoContato && l.proximoContato >= today)
+    const abertos = leads.filter(l => !STATUS_FECHADOS.includes(l.status))
+    const emJogo = abertos.reduce((acc, l) => acc + (Number(l.valorAtual) || 0), 0)
     const convertidos = leads.filter(l => l.status === 'Convertido')
-
+    const receita = convertidos.reduce((acc, l) => acc + (Number(l.valorAtual) || 0), 0)
+    
     return {
       status: getGrouped('status'),
       operadora: getGrouped('operadora'),
       origem: getGrouped('origem'),
-      ativos: ativos.length,
-      comRetorno: comRetorno.length,
+      emJogo,
+      receita,
       convertidos: convertidos.length,
       total: leads.length
     }
-  }, [leads, today])
+  }, [leads])
 
   const taxa = stats.total ? ((stats.convertidos / stats.total) * 100).toFixed(1).replace('.', ',') : '0,0'
 
@@ -79,15 +77,15 @@ export default function Relatorios() {
       <header className="page-head" style={{ marginBottom: 24 }}>
         <div>
           <h1 style={{ fontSize: '1.8rem', color: '#0F172A' }}>Meus Resultados</h1>
-          <p className="muted">Acompanhe sua performance e o volume de trabalho.</p>
+          <p className="muted">Acompanhe sua performance e o dinheiro que está na mesa.</p>
         </div>
         <button
           className="btn btn-primary"
           onClick={() =>
             exportCSV(
               `relatorio-${store.nome}.csv`,
-              ['Nome', 'Telefone', 'Status', 'Operadora', 'Origem', 'Interesse', 'Cidade'],
-              leads.map((l) => [l.nome, l.telefone, l.status, l.operadora, l.origem, l.interesse, l.cidade])
+              ['Nome', 'Telefone', 'Status', 'Operadora', 'Origem', 'Interesse', 'Valor Atual'],
+              leads.map((l) => [l.nome, l.telefone, l.status, l.operadora, l.origem, l.interesse, l.valorAtual])
             )
           }
         >
@@ -95,41 +93,36 @@ export default function Relatorios() {
         </button>
       </header>
 
-      {/* KPIs de Performance */}
+      {/* KPIs Financeiros */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 24 }}>
-        
+        <div className="kpi kpi-green">
+          <div className="kpi-icon"><DollarSign size={20} /></div>
+          <div>
+            <small>Receita Convertida</small>
+            <strong>{formatCurrency(stats.receita)}</strong>
+          </div>
+        </div>
+        <div className="kpi kpi-amber">
+          <div className="kpi-icon"><Target size={20} /></div>
+          <div>
+            <small>Dinheiro na Mesa (Em Aberto)</small>
+            <strong>{formatCurrency(stats.emJogo)}</strong>
+          </div>
+        </div>
         <div className="kpi kpi-blue">
+          <div className="kpi-icon"><TrendingUp size={20} /></div>
+          <div>
+            <small>Sua Taxa de Conversão</small>
+            <strong>{taxa}%</strong>
+          </div>
+        </div>
+        <div className="kpi kpi-gray">
           <div className="kpi-icon"><Users size={20} /></div>
           <div>
             <small>Total de Leads</small>
             <strong>{stats.total}</strong>
           </div>
         </div>
-
-        <div className="kpi kpi-amber">
-          <div className="kpi-icon"><Target size={20} /></div>
-          <div>
-            <small>Leads em Andamento</small>
-            <strong>{stats.ativos}</strong>
-          </div>
-        </div>
-
-        <div className="kpi kpi-gray" style={{ borderLeftColor: '#64748B' }}>
-          <div className="kpi-icon" style={{ background: '#F1F5F9', color: '#64748B' }}><CalendarClock size={20} /></div>
-          <div>
-            <small>Retornos Agendados</small>
-            <strong>{stats.comRetorno}</strong>
-          </div>
-        </div>
-
-        <div className="kpi kpi-green">
-          <div className="kpi-icon"><TrendingUp size={20} /></div>
-          <div>
-            <small>Taxa de Conversão</small>
-            <strong>{taxa}%</strong>
-          </div>
-        </div>
-
       </div>
 
       {/* Gráficos */}
